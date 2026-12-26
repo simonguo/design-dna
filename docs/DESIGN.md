@@ -1,18 +1,20 @@
 # Design DNA · forma.studio
 
-Measured at 1440 × 960 CSS pixels. Counts reflect sampled uses. Indices follow frequency within each mode.
+1440 × 960 px · Values are ranked by frequency in each view. Check roles before mapping colors.
 
 ## Dark mode
 
-Color differences under system preferences in background, foreground, header, nav, link, button, h1, badge, card, h2, p, footer. Verify dynamic content before assigning semantic names.
+Color changes observed. Verify dynamic content. (background, foreground, header, nav, link, button, h1, badge, card, h2, p, footer)
 
-Use `tokens.css` for CSS variables. See `tokens.json` for counts, root variables and component variants.
+Use tokens.css for CSS variables and tokens.json for measurements and counts.
 
-## light preference
+## Light mode
 
-28 elements. Canvas `#f9f6ee`, body text `#242820`, body font `Arial, sans-serif`.
+28 elements
 
-### colors
+`background` `#f9f6ee` · `color` `#242820` · `font-family` `Arial, sans-serif`
+
+### Color palette
 
 Variable | Value | Uses
 --- | --- | ---
@@ -25,7 +27,7 @@ Variable | Value | Uses
 `--dna-color-7` | `#f5cf67` | `1`
 `--dna-color-8` | `#e94c27` | `1`
 
-### spacing
+### Spacing
 
 Variable | Value | Uses
 --- | --- | ---
@@ -36,7 +38,7 @@ Variable | Value | Uses
 `--dna-space-5` | `32px` | `3`
 `--dna-space-6` | `4px` | `2`
 
-### radii
+### Corner radius
 
 Variable | Value | Uses
 --- | --- | ---
@@ -45,7 +47,7 @@ Variable | Value | Uses
 `--dna-radius-3` | `18px` | `3`
 `--dna-radius-4` | `20px` | `1`
 
-### shadows
+### Shadows
 
 Variable | Value | Uses
 --- | --- | ---
@@ -87,11 +89,27 @@ Kind | Target | Duration | Easing | Delay | Uses
 `transition` | `transform` | `0.18s` | `ease-out` | `0s` | `5`
 `transition` | `background-color` | `0.2s` | `ease` | `0s` | `5`
 
-## dark preference
+### CSS variables
 
-28 elements. Canvas `#191b18`, body text `#faf6e9`, body font `Arial, sans-serif`.
+Variable | Value
+--- | ---
+`--paper` | `#f9f6ee`
+`--muted` | `#626456`
+`--surface` | `#fffef9`
+`--mint` | `#c3d2b4`
+`--butter` | `#f5cf67`
+`--accent` | `#e94c27`
+`--rule` | `#e3dfd3`
+`--ink` | `#242820`
+`--gap` | `24px`
 
-### colors
+## Dark mode
+
+28 elements
+
+`background` `#191b18` · `color` `#faf6e9` · `font-family` `Arial, sans-serif`
+
+### Color palette
 
 Variable | Value | Uses
 --- | --- | ---
@@ -104,7 +122,7 @@ Variable | Value | Uses
 `--dna-color-7` | `#8f692a` | `1`
 `--dna-color-8` | `#ff7047` | `1`
 
-### spacing
+### Spacing
 
 Variable | Value | Uses
 --- | --- | ---
@@ -115,7 +133,7 @@ Variable | Value | Uses
 `--dna-space-5` | `32px` | `3`
 `--dna-space-6` | `4px` | `2`
 
-### radii
+### Corner radius
 
 Variable | Value | Uses
 --- | --- | ---
@@ -124,7 +142,7 @@ Variable | Value | Uses
 `--dna-radius-3` | `18px` | `3`
 `--dna-radius-4` | `20px` | `1`
 
-### shadows
+### Shadows
 
 Variable | Value | Uses
 --- | --- | ---
@@ -165,3 +183,17 @@ Kind | Target | Duration | Easing | Delay | Uses
 --- | --- | --- | --- | --- | ---
 `transition` | `transform` | `0.18s` | `ease-out` | `0s` | `5`
 `transition` | `background-color` | `0.2s` | `ease` | `0s` | `5`
+
+### CSS variables
+
+Variable | Value
+--- | ---
+`--paper` | `#191b18`
+`--muted` | `#c7c7b9`
+`--surface` | `#272a24`
+`--mint` | `#526846`
+`--butter` | `#8f692a`
+`--accent` | `#ff7047`
+`--rule` | `#45493e`
+`--ink` | `#faf6e9`
+`--gap` | `24px`

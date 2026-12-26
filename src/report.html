@@ -1,245 +1,1127 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Design DNA</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#fafaf8;color:#1e201d;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-body.dark{background:#171817;color:#f2f1ed;--line:#373935;--muted:#b5b6b0;--card:#222321;--chip:#30312e}
-:root{--line:#e4e5df;--muted:#696c66;--card:white;--chip:#f1f2ee}
-button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}button{background:none;border:0;padding:0}
-button:hover,a:hover{opacity:.76}button:focus-visible,a:focus-visible{outline:3px solid #4382f4}
-.wrap{width:min(1160px,92%);margin:auto}
-header{border-bottom:1px solid var(--line);background:var(--card)}
-.row,nav,.brand,.tools,.title,.bar{display:flex;align-items:center;gap:12px}
-nav,.title,.bar{justify-content:space-between}nav{height:74px}
-.brand{font-size:21px;letter-spacing:-.9px;font-weight:680;gap:9px}
-.tools{font-size:14px;font-weight:520}.tools a,.tools button{display:flex;gap:8px;align-items:center;padding:10px 15px;border:1px solid var(--line);border-radius:10px}
-.tools a{background:#212320;color:white}.dark .tools a{background:white;color:#181917}
-.title{padding:40px 0 28px;flex-wrap:wrap;align-items:end}
-h1,h2,p{margin:0}h1{font-size:clamp(36px,4.5vw,62px);line-height:1.08;font-weight:550;letter-spacing:-.06em;overflow-wrap:anywhere}
-.meta,.label,.num,code{font:12px/1.5 "SFMono-Regular",Consolas,"Liberation Mono",monospace;color:var(--muted)}
-.meta,.label{letter-spacing:.08em;text-transform:uppercase;font-weight:500}
-.meta{display:flex;align-items:center;gap:9px;margin-bottom:10px;font-size:11px}
-.dot{width:8px;height:8px;border-radius:50%;background:#459064;box-shadow:0 0 0 4px #45906414;margin:0 3px}
-#stats{color:var(--muted);margin-bottom:5px;font-size:14px}
-.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
-.stack{display:grid;gap:20px;min-width:0;grid-template-rows:auto 1fr}
-.box{background:var(--card);border-radius:20px;border:1px solid var(--line);padding:24px;min-width:0}
-h2{font-size:19px;letter-spacing:-.55px;font-weight:610}
-.bar{margin-bottom:20px}.num{padding:2px 8px;border-radius:6px;background:var(--chip)}
-#colors{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:14px 4px}
-.swatch{min-width:0;overflow-wrap:anywhere;font:clamp(9px,.79vw,11px) ui-monospace,monospace;letter-spacing:-.04em;text-transform:uppercase}
-.swatch i{display:block;height:104px;margin-bottom:10px;box-shadow:inset 0 0 0 1px #78786a1c;border-radius:7px}
-#types{max-height:249px;overflow:auto}
-.type{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:14px 0;gap:8px;text-align:left;width:100%}
-.type:first-child{border:0;padding-top:0}.type span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;line-height:1.12}
-.type code{font-size:11px;white-space:nowrap}
-#preview{display:flex;flex-direction:column}
-#stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px;border-radius:12px;min-height:438px;background-image:radial-gradient(#86867b30 .8px, transparent 1px);background-size:12px 12px}
-#product{width:min(100%,304px);overflow-wrap:anywhere;min-width:0}
-#art{display:block;width:100%;height:202px;border-radius:11px}
-#productTitle{margin:16px 0 5px;line-height:1.15}#caption{margin-bottom:18px;font-size:14px}
-#price{font:500 18px Arial,sans-serif;letter-spacing:-.6px}#product .row{justify-content:space-between;flex-wrap:wrap}
-#more{display:grid;gap:20px;grid-template-columns:repeat(3,minmax(0,1fr));margin:20px 0}
-.measure{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;width:100%;text-align:left;overflow-wrap:anywhere}
-.measure i{display:block;max-width:65%;height:10px;background:currentColor;border-radius:2px}
-.measure b{font-weight:500;font-size:13px}.measure code{text-align:right;overflow-wrap:anywhere}
-#roles{display:flex;flex-wrap:wrap;gap:10px}
-#roles button{background:var(--chip);padding:9px 12px;border-radius:8px}
-footer{padding:24px 0 44px;display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:13px}
-footer a{text-decoration:underline;text-underline-offset:4px}
-#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#161816;color:white;padding:12px 18px;border-radius:10px;overflow-wrap:anywhere;max-width:90%}
-[hidden]{display:none!important}
-@media(max-width:980px){.grid{grid-template-columns:1fr 1fr}#colors{grid-template-columns:repeat(4,1fr)}.swatch i{height:58px}.box{padding:18px}#stage{padding:12px}.type{flex-wrap:wrap}#more{grid-template-columns:1fr 1fr}}
-@media(max-width:740px){.grid,#more{grid-template-columns:100%}.tools{gap:6px}.tools a,.tools button{padding:9px;font-size:12px}.tools a span{display:none}.brand{font-size:18px}.title{padding:26px 0 20px}.box{padding:16px}.label{font-size:10px}.type span{font-size:min(var(--size),32px)!important}#stats{font-size:12px}#stage{min-height:380px}.swatch{font-size:10px}}
-</style>
-</head>
-<body>
-<header><nav class="wrap">
-<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"><path d="M5 4C5 19 27 13 27 28M5 28C5 13 27 19 27 4"/><path d="M12 5H20M12 27H20" stroke="#f0542a"/></svg>Design DNA</div>
-<div class="tools">
-<button id="switch" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 13A9 9 0 0111 3a9 9 0 1010 10Z"/></svg><span>Dark mode</span></button>
-<a href="tokens.json" download aria-label="Download tokens JSON"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Export tokens</span></a>
-</div></nav></header>
-<main class="wrap">
-<div class="title"><div><div class="meta"><i class="dot"></i>Design system report</div><h1></h1></div><p id="stats"></p></div>
-<div class="grid">
-<div class="stack">
-<section class="box"><div class="bar"><h2>Color palette</h2><button class="num" id="expand"></button></div><div id="colors"></div></section>
-<section class="box"><div class="bar"><h2>Typography</h2><span class="num" id="typeCount"></span></div><div id="types"></div></section>
-</div>
-<section class="box" id="preview">
-<div class="bar"><h2>Component preview</h2><span class="label">Sample UI</span></div>
-<div id="stage"><div id="product">
-<svg id="art" role="img" aria-label="Illustration of a mushroom table lamp" viewBox="0 0 260 210" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<linearGradient id="metal"><stop stop-color="#000" stop-opacity=".28"/><stop offset=".35" stop-color="white" stop-opacity=".24"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>
-<radialGradient id="light" cx=".28" cy=".16" r=".82"><stop stop-color="white" stop-opacity=".58"/><stop offset=".53" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="#230b00" stop-opacity=".29"/></radialGradient>
-<filter id="soft" x="-40%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="4"/></filter>
-<path id="base" d="M117 97H143C143 133 146 154 171 171Q176 182 130 182Q84 182 89 171C114 154 117 133 117 97"/>
-<path id="dome" d="M51 105A79 79 0 0 1 209 105Z"/>
-</defs>
-<ellipse cx="154" cy="177" rx="72" ry="7" filter="url(#soft)" fill="#291001" opacity=".26"/>
-<path d="M146 176C181 180 194 155 220 164S247 175 279 158" fill="none" stroke="#332e26" stroke-width="2"/>
-<use href="#base" fill="currentColor"/><use href="#base" fill="url(#metal)"/>
-<path stroke="#4e3730" stroke-width=".9" d="M176 101v28"/><circle cx="176" cy="131" r="2.7" fill="#513932"/>
-<use href="#dome" fill="currentColor"/><use href="#dome" fill="url(#light)"/>
-<path d="M51 105H209" stroke="#602511" stroke-width="2" opacity=".64"/>
-</svg>
-<div id="productTitle">Orbit Lamp</div><div id="caption">Powder-coated steel</div>
-<div class="row"><span id="price">$128</span><button id="cta" title="Copy button CSS">Add to bag ↗</button></div>
-</div></div></section>
-</div>
-<div id="more"></div>
-<section class="box"><div class="bar"><h2>Components</h2><span class="label">Click to copy CSS</span></div><div id="roles"></div></section>
-<footer><a download href="DESIGN.md">DESIGN.md ↓</a><a download href="tokens.css">CSS variables ↓</a><a download href="tokens.json">JSON ↓</a><span id="note"></span></footer>
-</main>
-<div hidden id="toast" role="status"></div>
-<script type="application/json" id="data">/*DATA*/</script>
-<script>
-const report = JSON.parse(document.getElementById('data').textContent);
-const $ = id => document.getElementById(id);
-let dark = false, expanded = false, timer;
-document.title = report.host + ' · Design DNA';
-document.querySelector('h1').textContent = report.host;
-function el(parent, tag, text) {
-  const item = document.createElement(tag);
-  if (text != null) item.textContent = text;
-  parent.append(item);
-  return item;
-}
-function bind(button, value) {
-  button.title = 'Copy ' + value;
-  button.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      $('toast').textContent = 'Copied to clipboard';
-      $('toast').hidden = false;
-      clearTimeout(timer);
-      timer = setTimeout(() => $('toast').hidden = true, 1700);
-    } catch {
-      window.prompt('Copy this value', value);
-    }
-  };
-}
-function declarations(c) {
-  return {
-    fontFamily:c.family,fontSize:c.size,fontWeight:c.weight,fontStyle:c.style,
-    letterSpacing:c.tracking,lineHeight:c.lineHeight,color:c.color,
-    backgroundColor:c.background,padding:c.padding,borderRadius:c.radius,
-    border:c.border,boxShadow:c.shadow
-  };
-}
-function css(c) {
-  return Object.entries(declarations(c)).filter(([,v]) => v)
-    .map(([k,v]) => k.replace(/[A-Z]/g, a => '-' + a.toLowerCase()) + ': ' + v + ';').join('\n');
-}
-// A sample can combine foreground and surface tokens from unrelated contexts.
-function readable(ink, surface) {
-  function luminance(hex) {
-    const rgb = hex.slice(1,7).match(/../g).map(pair => parseInt(pair,16)/255);
-    const [r,g,b] = rgb.map(c => c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4);
-    return .2126*r + .7152*g + .0722*b;
-  }
-  const a = luminance(ink), b = luminance(surface);
-  if ((Math.max(a,b)+.05)/(Math.min(a,b)+.05) >= 4.5) return ink;
-  return b > .179 ? '#000000' : '#ffffff';
-}
-function render() {
-  const m = dark ? report.modes.dark : report.modes.light;
-  const component = name => m.components[name]?.[0].value;
-  document.body.classList.toggle('dark', dark);
-  $('switch').hidden = !report.modes.dark;
-  $('switch').lastElementChild.textContent = dark ? 'Light mode' : 'Dark mode';
-  $('note').textContent = report.modes.dark ? 'Color changes observed with system theme.' : 'No system theme color change observed.';
-  $('stats').textContent = `${m.elements.toLocaleString('en-US')} elements   ·   ${Object.keys(m.components).length} component roles   ·   ${report.width}px viewport`;
-  for (const id of ['colors','types','roles','more']) $(id).replaceChildren();
-  const colors = m.colors.map(c => c.value);
-  $('colors').style.setProperty('--cols', Math.min(8, colors.length) || 1);
-  $('expand').textContent = expanded ? 'Show less' : colors.length + (colors.length > 8 ? ' colors ↗' : ' colors');
-  $('expand').disabled = colors.length <= 8;
-  $('expand').style.cursor = colors.length <= 8 ? 'default' : 'pointer';
-  for (const color of colors.slice(0, expanded ? 24 : 8)) {
-    const b = el($('colors'),'button');
-    b.className = 'swatch';
-    el(b,'i').style.backgroundColor = color;
-    el(b,'span',color);
-    bind(b,color);
-  }
-  $('typeCount').textContent = m.typography.length + ' styles';
-  for (const {value:t} of [...m.typography].sort((a,b) => parseFloat(b.value.size)-parseFloat(a.value.size))) {
-    const b = el($('types'),'button');
-    b.className = 'type';
-    const label = t.family.split(',')[0].replace(/['"]/g,'');
-    const sample = el(b,'span',label + '  Aa');
-    const size = Math.min(56, Math.max(16, parseFloat(t.size))) + 'px';
-    sample.style.setProperty('--size',size);
-    Object.assign(sample.style, {fontFamily:t.family,fontWeight:t.weight,fontSize:size,fontStyle:t.style,letterSpacing:t.tracking});
-    el(b,'code',t.size + ' / ' + t.weight);
-    bind(b,css(t));
-  }
-  for (const [name, list] of Object.entries(m.components)) {
-    list.forEach(({value:c},i) => bind(el($('roles'),'button',name + (list.length > 1 ? ' ' + (i+1) : '')),css(c)));
-  }
-  const variants = role => (m.components[role] || []).map(x => x.value);
-  const card = [...variants('card'), ...variants('panel')].find(c =>
-    !c.radius.includes('%') && parseFloat(c.radius) <= 48 && parseFloat(c.padding) >= 8);
-  const cta = variants('button').find(c => c.background && parseFloat(c.padding)) ||
-    variants('button').find(c => parseFloat(c.padding)) || component('button');
-  const heading = component('h2') || component('h1') || m.typography[0]?.value;
-  const text = component('p') || m.body;
-  const bg = m.background || (dark ? '#202020' : '#f4f4f2');
-  const fg = m.foreground || (dark ? '#fff' : '#111');
-  $('stage').style.backgroundColor = bg;
-  function style(id, props) {
-    $(id).removeAttribute('style');
-    Object.assign($(id).style,props);
-  }
-  function clamp(value, max) {
-    return value?.replace(/[\d.]+px/g, x => Math.min(parseFloat(x),max)+'px');
-  }
-  const surface = card?.background || bg;
-  style('product',{backgroundColor:surface,color:readable(card?.color || fg,surface),
-    borderRadius:card?.radius || m.radii.find(x=>/^\d+px$/.test(x.value) && parseFloat(x.value)<=24)?.value || '12px',padding:clamp(card?.padding,24) || '20px',
-    border:card?.border || '1px solid #8885',boxShadow:card?.shadow || 'none',fontFamily:text.family});
-  const saturation = c => {
-    const rgb = c.slice(1,7).match(/../g).map(x => parseInt(x,16));
-    return Math.max(...rgb)-Math.min(...rgb);
-  };
-  const accents = colors.filter(x=>x.length===7).sort((a,b)=>saturation(b)-saturation(a));
-  style('art',{backgroundColor:m.variables['--mint'] || '#8882',color:m.variables['--accent'] || accents[0] || fg});
-  style('productTitle',{fontFamily:heading?.family,fontWeight:heading?.weight,
-    fontSize:Math.max(21,Math.min(38,parseFloat(heading?.size) || 27))+'px',letterSpacing:heading?.tracking,color:readable(heading?.color || fg,surface)});
-  style('caption',{color:readable(text.color || fg,surface),fontFamily:text.family});
-  const button = cta ? declarations(cta) : {color:bg,backgroundColor:fg,borderRadius:'8px',padding:'10px 16px'};
-  style('cta',{...button,color:readable(button.color || fg,button.backgroundColor || surface),padding:clamp(button.padding,22),fontSize:clamp(button.fontSize,18)});
-  if (cta && !cta.background) $('cta').style.backgroundColor = 'transparent';
-  bind($('cta'),$('cta').style.cssText);
-  for (const [key,title] of [['spacing','Spacing'],['radii','Corner radius'],['motion','Motion'],['shadows','Shadows'],['variables','CSS variables']]) {
-    const box = el($('more'),'section');
-    box.className = 'box';
-    const bar = el(box,'div');
-    bar.className = 'bar';
-    el(bar,'h2',title);
-    const items = key==='variables' ? Object.entries(m.variables).map(([name,value])=>({name,value})) : m[key];
-    el(bar,'span',items.length).className = 'num';
-    if (!items.length) el(box,'code','No samples');
-    for (const {value:v,name} of items.slice(0,6)) {
-      const b = el(box,'button');
-      b.className = 'measure';
-      const label = key==='motion' ? v.duration+' '+v.easing+' '+v.delay : v;
-      if (key==='spacing') el(b,'i').style.width = Math.min(180,parseFloat(v)*4)+'px';
-      if (key==='radii') Object.assign(el(b,'i').style,{borderRadius:v,width:'48px',height:'28px'});
-      if (key==='motion' || name) el(b,'b',name || v.target);
-      el(b,'code',label);
-      bind(b,key==='motion'?v.target+' '+label:label);
-    }
-  }
-}
-$('switch').onclick = () => {dark=!dark;render()};
-$('expand').onclick = () => {expanded=!expanded;render()};
-render();
-</script></body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Design DNA · Design tokens, DESIGN.md and AI skills</title>
+    <meta
+      name="description"
+      content="Explore measured typography, colors, components and motion. Export a portable style guide for Codex and Claude Code."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #fafaf8;
+        color: #1e201d;
+        font:
+          15px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Arial,
+          sans-serif;
+      }
+      body.dark {
+        background: #171817;
+        color: #f2f1ed;
+        --line: #373935;
+        --muted: #b5b6b0;
+        --card: #222321;
+        --chip: #30312e;
+      }
+      :root {
+        --line: #e4e5df;
+        --muted: #696c66;
+        --card: white;
+        --chip: #f1f2ee;
+      }
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      button {
+        background: none;
+        border: 0;
+        padding: 0;
+      }
+      button:hover,
+      a:hover {
+        opacity: 0.76;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #4382f4;
+      }
+      .wrap {
+        width: min(1160px, 92%);
+        margin: auto;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        background: var(--card);
+      }
+      .row,
+      nav,
+      .brand,
+      .tools,
+      .title,
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      nav,
+      .title,
+      .bar {
+        justify-content: space-between;
+      }
+      nav {
+        height: 74px;
+      }
+      .brand {
+        font-size: 21px;
+        letter-spacing: -0.9px;
+        font-weight: 680;
+        gap: 9px;
+      }
+      .tools {
+        font-size: 14px;
+        font-weight: 520;
+      }
+      .tools a,
+      .tools button {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 10px 15px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      .tools a {
+        background: #212320;
+        color: white;
+      }
+      .dark .tools a {
+        background: white;
+        color: #181917;
+      }
+      .title {
+        padding: 40px 0 28px;
+        flex-wrap: wrap;
+        align-items: end;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(36px, 4.5vw, 62px);
+        line-height: 1.08;
+        font-weight: 550;
+        letter-spacing: -0.06em;
+        overflow-wrap: anywhere;
+      }
+      .meta,
+      .label,
+      .num,
+      code {
+        font:
+          12px/1.5 'SFMono-Regular',
+          Consolas,
+          'Liberation Mono',
+          monospace;
+        color: var(--muted);
+      }
+      .meta,
+      .label {
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 500;
+      }
+      .meta {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 10px;
+        font-size: 11px;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #459064;
+        box-shadow: 0 0 0 4px #45906414;
+        margin: 0 3px;
+      }
+      #stats {
+        color: var(--muted);
+        margin-bottom: 5px;
+        font-size: 14px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+        gap: 20px;
+      }
+      .stack {
+        display: grid;
+        gap: 20px;
+        min-width: 0;
+        grid-template-rows: auto 1fr;
+      }
+      .box {
+        background: var(--card);
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        padding: 24px;
+        min-width: 0;
+      }
+      h2 {
+        font-size: 19px;
+        letter-spacing: -0.55px;
+        font-weight: 610;
+      }
+      .bar {
+        margin-bottom: 20px;
+      }
+      .num {
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: var(--chip);
+      }
+      #colors {
+        display: grid;
+        grid-template-columns: repeat(var(--cols), 1fr);
+        gap: 14px 4px;
+      }
+      .swatch {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font:
+          clamp(9px, 0.79vw, 11px) ui-monospace,
+          monospace;
+        letter-spacing: -0.04em;
+        text-transform: uppercase;
+      }
+      .swatch i {
+        display: block;
+        height: 104px;
+        margin-bottom: 10px;
+        box-shadow: inset 0 0 0 1px #78786a1c;
+        border-radius: 7px;
+      }
+      #types {
+        max-height: 249px;
+        overflow: auto;
+      }
+      .type {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid var(--line);
+        padding: 14px 0;
+        gap: 8px;
+        text-align: left;
+        width: 100%;
+      }
+      .type:first-child {
+        border: 0;
+        padding-top: 0;
+      }
+      .type span {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        line-height: 1.12;
+      }
+      .type code {
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      #preview {
+        display: flex;
+        flex-direction: column;
+      }
+      #stage {
+        flex: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        place-items: center;
+        padding: 24px;
+        border-radius: 12px;
+        min-height: 438px;
+        background-image: radial-gradient(#86867b30 0.8px, transparent 1px);
+        background-size: 12px 12px;
+      }
+      #product {
+        width: min(100%, 304px);
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      #art {
+        display: block;
+        width: 100%;
+        height: 202px;
+        border-radius: 11px;
+      }
+      #productTitle {
+        margin: 16px 0 5px;
+        line-height: 1.15;
+      }
+      #caption {
+        margin-bottom: 18px;
+        font-size: 14px;
+      }
+      #price {
+        font:
+          500 18px Arial,
+          sans-serif;
+        letter-spacing: -0.6px;
+      }
+      #product .row {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      #more {
+        display: grid;
+        gap: 20px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: 20px 0;
+      }
+      .measure {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 0;
+        width: 100%;
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+      .measure i {
+        display: block;
+        max-width: 65%;
+        height: 10px;
+        background: currentColor;
+        border-radius: 2px;
+      }
+      .measure b {
+        font-weight: 500;
+        font-size: 13px;
+      }
+      .measure code {
+        text-align: right;
+        overflow-wrap: anywhere;
+      }
+      #roles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      #roles button {
+        background: var(--chip);
+        padding: 9px 12px;
+        border-radius: 8px;
+      }
+      footer {
+        padding: 24px 0 44px;
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      footer a {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      #toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #161816;
+        color: white;
+        padding: 12px 18px;
+        border-radius: 10px;
+        overflow-wrap: anywhere;
+        max-width: 90%;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 980px) {
+        .grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        #colors {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .swatch i {
+          height: 58px;
+        }
+        .box {
+          padding: 18px;
+        }
+        #stage {
+          padding: 12px;
+        }
+        .type {
+          flex-wrap: wrap;
+        }
+        #more {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 740px) {
+        .grid,
+        #more {
+          grid-template-columns: 100%;
+        }
+        .tools {
+          gap: 6px;
+        }
+        .tools a,
+        .tools button {
+          padding: 9px;
+          font-size: 12px;
+        }
+        .tools a span {
+          display: none;
+        }
+        .brand {
+          font-size: 18px;
+        }
+        .title {
+          padding: 26px 0 20px;
+        }
+        .box {
+          padding: 16px;
+        }
+        .label {
+          font-size: 10px;
+        }
+        .type span {
+          font-size: min(var(--size), 32px) !important;
+        }
+        #stats {
+          font-size: 12px;
+        }
+        #stage {
+          min-height: 380px;
+        }
+        .swatch {
+          font-size: 10px;
+        }
+      }
+
+      select {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      #start {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      #start label {
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      #start input,
+      #command,
+      #copyPrompt {
+        font: inherit;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--line);
+        padding: 10px 12px;
+        border-radius: 9px;
+        min-width: 0;
+      }
+      #start input {
+        width: 185px;
+      }
+      #start #command {
+        background: var(--chip);
+        flex: 1;
+        min-width: 0;
+        justify-content: space-between;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        text-align: left;
+      }
+      #command code {
+        color: inherit;
+        overflow-wrap: anywhere;
+      }
+      #command span {
+        color: var(--muted);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      #start > a {
+        font-weight: 550;
+        white-space: nowrap;
+      }
+      #start + div.title {
+        padding: 26px 0 22px;
+      }
+      #use {
+        margin-top: 20px;
+      }
+      #use p {
+        margin: 14px 0;
+        color: var(--muted);
+      }
+      #use code {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      #copyPrompt {
+        background: var(--chip);
+        text-align: left;
+        line-height: 1.6;
+      }
+      #more .expandList {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 15px;
+        text-decoration: underline;
+      }
+      #more .measure {
+        min-width: 0;
+      }
+      .measure code,
+      .measure b {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .swatch i {
+        position: relative;
+      }
+      .swatch i:after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: repeating-conic-gradient(#aaa4 0% 25%, transparent 0% 50%) 50%/14px 14px;
+        border-radius: inherit;
+      }
+      .swatch {
+        isolation: isolate;
+      }
+      #stage {
+        overflow: hidden;
+      }
+      #product .row {
+        min-width: 0;
+      }
+      #cta {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      #toast {
+        z-index: 10;
+      }
+      @media (max-width: 1050px) {
+        #start {
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        #start #command {
+          order: 4;
+          flex: 1 0 100%;
+        }
+        #start input {
+          flex: 1;
+        }
+      }
+      @media (max-width: 740px) {
+        nav {
+          height: auto;
+          padding: 14px 0;
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+        .tools {
+          flex-wrap: wrap;
+        }
+        .tools select {
+          font-size: 12px;
+          padding: 8px 4px;
+          max-width: 94px;
+        }
+        .tools button span {
+          display: none;
+        }
+        .tools a span {
+          display: inline;
+        }
+        #start label {
+          font-size: 13px;
+        }
+        #start input {
+          width: 100px;
+          padding: 8px;
+          font-size: 14px;
+        }
+        #start > a {
+          font-size: 13px;
+        }
+        #command code {
+          font-size: 11px;
+        }
+        .bar {
+          flex-wrap: wrap;
+        }
+        #start #command {
+          padding: 10px;
+        }
+        #start + div.title {
+          padding: 22px 0 18px;
+        }
+        #stats {
+          line-height: 1.7;
+        }
+      }
+      @media (max-width: 510px) {
+        .tools {
+          width: 100%;
+        }
+        .tools a {
+          margin-left: auto;
+        }
+        .tools button span {
+          display: inline;
+        }
+        #switch {
+          font-size: 11px;
+        }
+        .tools button {
+          padding: 9px 5px;
+        }
+      }
+      @media (max-width: 375px) {
+        .tools button span {
+          display: none;
+        }
+        #start label {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <div class="brand">
+          <svg
+            width="32"
+            height="32"
+            viewBox="0 0 32 32"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3.8"
+            stroke-linecap="round"
+          >
+            <path d="M5 4C5 19 27 13 27 28M5 28C5 13 27 19 27 4" />
+            <path d="M12 5H20M12 27H20" stroke="#f0542a" /></svg
+          >Design DNA
+        </div>
+        <div class="tools">
+          <select id="language" aria-label="Language"></select>
+          <button id="switch" hidden>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <path d="M21 13A9 9 0 0111 3a9 9 0 1010 10Z" /></svg
+            ><span>Dark mode</span>
+          </button>
+          <a id="archive" download
+            ><svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+            ><span>Download kit</span></a
+          >
+        </div>
+      </nav>
+    </header>
+    <main class="wrap">
+      <div id="start" hidden>
+        <label for="url" data-i="try"></label
+        ><input
+          id="url"
+          type="url"
+          placeholder="https://example.com"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="command"><code></code><span></span></button>
+        <a href="https://github.com/simonguo/design-dna" target="_blank" rel="noopener noreferrer"
+          >GitHub ↗</a
+        >
+      </div>
+      <div class="title">
+        <div>
+          <div class="meta"><i class="dot"></i><span data-i="headline"></span></div>
+          <h1></h1>
+        </div>
+        <p id="stats"></p>
+      </div>
+      <div class="grid">
+        <div class="stack">
+          <section class="box">
+            <div class="bar">
+              <h2 data-i="colors">Color palette</h2>
+              <button class="num" id="expand"></button>
+            </div>
+            <div id="colors"></div>
+          </section>
+          <section class="box">
+            <div class="bar">
+              <h2 data-i="typography">Typography</h2>
+              <span class="num" id="typeCount"></span>
+            </div>
+            <div id="types"></div>
+          </section>
+        </div>
+        <section class="box" id="preview">
+          <div class="bar">
+            <h2 data-i="preview">Component preview</h2>
+            <span class="label" data-i="sample">Sample UI</span>
+          </div>
+          <div id="stage">
+            <div id="product">
+              <svg
+                id="art"
+                role="img"
+                aria-label="Illustration of a mushroom table lamp"
+                viewBox="0 0 260 210"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <defs>
+                  <linearGradient id="metal">
+                    <stop stop-color="#000" stop-opacity=".28" />
+                    <stop offset=".35" stop-color="white" stop-opacity=".24" />
+                    <stop offset=".7" stop-color="#000" stop-opacity="0" />
+                    <stop offset="1" stop-color="#000" stop-opacity=".34" />
+                  </linearGradient>
+                  <radialGradient id="light" cx=".28" cy=".16" r=".82">
+                    <stop stop-color="white" stop-opacity=".58" />
+                    <stop offset=".53" stop-color="white" stop-opacity="0" />
+                    <stop offset="1" stop-color="#230b00" stop-opacity=".29" />
+                  </radialGradient>
+                  <filter id="soft" x="-40%" y="-100%" width="200%" height="300%">
+                    <feGaussianBlur stdDeviation="4" />
+                  </filter>
+                  <path
+                    id="base"
+                    d="M117 97H143C143 133 146 154 171 171Q176 182 130 182Q84 182 89 171C114 154 117 133 117 97"
+                  />
+                  <path id="dome" d="M51 105A79 79 0 0 1 209 105Z" />
+                </defs>
+                <ellipse
+                  cx="154"
+                  cy="177"
+                  rx="72"
+                  ry="7"
+                  filter="url(#soft)"
+                  fill="#291001"
+                  opacity=".26"
+                />
+                <path
+                  d="M146 176C181 180 194 155 220 164S247 175 279 158"
+                  fill="none"
+                  stroke="#332e26"
+                  stroke-width="2"
+                />
+                <use href="#base" fill="currentColor" />
+                <use href="#base" fill="url(#metal)" />
+                <path stroke="#4e3730" stroke-width=".9" d="M176 101v28" />
+                <circle cx="176" cy="131" r="2.7" fill="#513932" />
+                <use href="#dome" fill="currentColor" />
+                <use href="#dome" fill="url(#light)" />
+                <path d="M51 105H209" stroke="#602511" stroke-width="2" opacity=".64" />
+              </svg>
+              <div id="productTitle" data-i="lamp">Orbit Lamp</div>
+              <div id="caption" data-i="material">Powder-coated steel</div>
+              <div class="row">
+                <span id="price">$128</span
+                ><button id="cta" data-i="cta" title="Copy button CSS">Add to bag ↗</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div id="more"></div>
+      <section class="box">
+        <div class="bar">
+          <h2 data-i="components">Components</h2>
+          <span class="label" data-i="copyCSS">Click to copy CSS</span>
+        </div>
+        <div id="roles"></div>
+      </section>
+      <section class="box" id="use">
+        <h2 data-i="guide"></h2>
+        <p data-i="how"></p>
+        <code id="codex"></code><code id="claude"></code>
+        <p data-i="kit"></p>
+        <button id="copyPrompt" data-i="prompt"></button>
+        <p id="local" data-i="local" hidden></p>
+      </section>
+      <footer>
+        <a download="DESIGN.md" id="md">DESIGN.md ↓</a><a download="tokens.css" id="css">tokens.css ↓</a
+        ><a download="tokens.json" id="json">JSON ↓</a><span id="note"></span>
+      </footer>
+    </main>
+    <div hidden id="toast" role="status"></div>
+    <script type="application/json" id="data">
+      /*DATA*/
+    </script>
+    <script>
+      const {
+        report,
+        locales,
+        guides,
+        kits,
+        name,
+        css: stylesheet,
+      } = JSON.parse(document.getElementById('data').textContent);
+      const $ = (id) => document.getElementById(id);
+      let dark = false,
+        expanded = false,
+        timer;
+      document.title = report.demo ? 'Design DNA · Interactive demo' : report.host + ' · Design DNA';
+      document.querySelector('h1').textContent = report.host;
+      const params = new URLSearchParams(location.search);
+      const requested =
+        params.get('lang') || (location.protocol.startsWith('http') ? navigator.language : report.lang);
+      let lang =
+        Object.keys(locales).find((k) => k.split('-')[0] === requested?.toLowerCase().split('-')[0]) ||
+        report.lang ||
+        'en';
+      let t = locales[lang];
+      for (const [code, dict] of Object.entries(locales))
+        $('language').add(new Option(dict.language, code));
+      $('language').value = lang;
+      $('language').onchange = () => {
+        lang = $('language').value;
+        t = locales[lang];
+        render();
+      };
+      const blobs = {};
+      function file(id, data, type) {
+        if (blobs[id]) URL.revokeObjectURL(blobs[id]);
+        blobs[id] = URL.createObjectURL(new Blob([data], { type }));
+        $(id).href = blobs[id];
+      }
+      function buildCommand() {
+        let target = '--demo';
+        const raw = $('url').value.trim();
+        if (raw) {
+          try {
+            const url = new URL(raw.includes('://') ? raw : 'https://' + raw);
+            if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password)
+              throw Error();
+            target = "'" + url.href.replaceAll("'", '%27') + "'";
+          } catch {
+            $('command').firstElementChild.textContent = t.badUrl;
+            $('command').lastElementChild.textContent = '';
+            $('command').disabled = true;
+            return;
+          }
+        }
+        const command = 'npx github:simonguo/design-dna ' + target + ' --lang ' + lang + ' --open';
+        $('command').disabled = false;
+        $('command').firstElementChild.textContent = command;
+        $('command').lastElementChild.textContent = t.copy;
+        bind($('command'), command);
+        $('command').title = t.local;
+      }
+      $('url').oninput = buildCommand;
+      function translate() {
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i]').forEach((node) => (node.textContent = t[node.dataset.i]));
+        $('language').ariaLabel = t.lang;
+        $('art').ariaLabel = t.lamp;
+        $('archive').querySelector('span').textContent = t.download;
+        $('archive').title = t.kit;
+        $('archive').download = name + '-' + lang + '.zip';
+        $('switch').ariaLabel = dark ? t.light : t.dark;
+        $('switch').title = $('switch').ariaLabel;
+        $('codex').textContent = 'Codex   .agents/skills/' + name + '/';
+        $('claude').textContent = 'Claude Code   .claude/skills/' + name + '/';
+        bind($('copyPrompt'), t.prompt);
+        if (report.demo)
+          document.querySelector('.meta span').textContent = t.headline + '  /  ' + t.sample;
+        $('start').hidden = $('local').hidden = !report.demo;
+        buildCommand();
+        if ($('archive').dataset.lang !== lang) {
+          file(
+            'archive',
+            Uint8Array.from(atob(kits[lang]), (c) => c.charCodeAt(0)),
+            'application/zip'
+          );
+          file('md', guides[lang], 'text/markdown');
+          $('archive').dataset.lang = lang;
+        }
+      }
+      file('json', JSON.stringify(report, null, 2) + '\n', 'application/json');
+      file('css', stylesheet, 'text/css');
+      const format = (template, n) => template.replace('{n}', n.toLocaleString(lang));
+      const openGroups = new Set();
+      function el(parent, tag, text) {
+        const item = document.createElement(tag);
+        if (text != null) item.textContent = text;
+        parent.append(item);
+        return item;
+      }
+      function bind(button, value) {
+        button.title = t.copy + ' · ' + value;
+        button.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(value);
+            $('toast').textContent = t.copied;
+            $('toast').hidden = false;
+            clearTimeout(timer);
+            timer = setTimeout(() => ($('toast').hidden = true), 1700);
+          } catch {
+            window.prompt(t.copy, value);
+          }
+        };
+      }
+      function declarations(c) {
+        return {
+          fontFamily: c.family,
+          fontSize: c.size,
+          fontWeight: c.weight,
+          fontStyle: c.style,
+          letterSpacing: c.tracking,
+          lineHeight: c.lineHeight,
+          color: c.color,
+          backgroundColor: c.background,
+          padding: c.padding,
+          borderRadius: c.radius,
+          border: c.border,
+          boxShadow: c.shadow,
+        };
+      }
+      function css(c) {
+        return Object.entries(declarations(c))
+          .filter(([, v]) => v)
+          .map(([k, v]) => k.replace(/[A-Z]/g, (a) => '-' + a.toLowerCase()) + ': ' + v + ';')
+          .join('\n');
+      }
+      // A sample can combine foreground and surface tokens from unrelated contexts.
+      function readable(ink, surface) {
+        function luminance(hex) {
+          const rgb = hex
+            .slice(1, 7)
+            .match(/../g)
+            .map((pair) => parseInt(pair, 16) / 255);
+          const [r, g, b] = rgb.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        }
+        const a = luminance(ink),
+          b = luminance(surface);
+        if ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5) return ink;
+        return b > 0.179 ? '#000000' : '#ffffff';
+      }
+      function render() {
+        translate();
+        const m = dark ? report.modes.dark : report.modes.light;
+        const component = (name) => m.components[name]?.[0].value;
+        document.body.classList.toggle('dark', dark);
+        $('switch').hidden = !report.modes.dark;
+        $('switch').lastElementChild.textContent = dark ? t.light : t.dark;
+        $('note').textContent = report.modes.dark ? t.different : t.same;
+        $('stats').textContent = [
+          format(t.elementCount, m.elements) + (m.truncated ? '+' : ''),
+          format(t.roleCount, Object.keys(m.components).length),
+          report.width + ' × 960 px',
+        ].join('  ·  ');
+        for (const id of ['colors', 'types', 'roles', 'more']) $(id).replaceChildren();
+        const colors = m.colors.map((c) => c.value);
+        $('colors').style.setProperty('--cols', Math.min(8, colors.length) || 1);
+        $('expand').textContent = expanded
+          ? t.less
+          : format(t.colorCount, colors.length) + (colors.length > 8 ? ' ↗' : '');
+        $('expand').disabled = colors.length <= 8;
+        $('expand').style.cursor = colors.length <= 8 ? 'default' : 'pointer';
+        for (const color of colors.slice(0, expanded ? 24 : 8)) {
+          const b = el($('colors'), 'button');
+          b.className = 'swatch';
+          el(b, 'i').style.backgroundColor = color;
+          el(b, 'span', color);
+          bind(b, color);
+        }
+        $('typeCount').textContent = format(t.typeCount, m.typography.length);
+        for (const { value: t } of [...m.typography].sort(
+          (a, b) => parseFloat(b.value.size) - parseFloat(a.value.size)
+        )) {
+          const b = el($('types'), 'button');
+          b.className = 'type';
+          const label = t.family.split(',')[0].replace(/['"]/g, '');
+          const sample = el(b, 'span', label + '  Aa');
+          const size = Math.min(56, Math.max(16, parseFloat(t.size))) + 'px';
+          sample.style.setProperty('--size', size);
+          Object.assign(sample.style, {
+            fontFamily: t.family,
+            fontWeight: t.weight,
+            fontSize: size,
+            fontStyle: t.style,
+            letterSpacing: t.tracking,
+          });
+          el(b, 'code', t.size + ' / ' + t.weight);
+          bind(b, css(t));
+        }
+        for (const [name, list] of Object.entries(m.components)) {
+          list.forEach(({ value: c }, i) =>
+            bind(el($('roles'), 'button', name + (list.length > 1 ? ' ' + (i + 1) : '')), css(c))
+          );
+        }
+        const variants = (role) => (m.components[role] || []).map((x) => x.value);
+        const card = [...variants('card'), ...variants('panel')].find(
+          (c) => !c.radius.includes('%') && parseFloat(c.radius) <= 48 && parseFloat(c.padding) >= 8
+        );
+        const cta =
+          variants('button').find((c) => c.background && parseFloat(c.padding)) ||
+          variants('button').find((c) => parseFloat(c.padding)) ||
+          component('button');
+        const heading = component('h2') || component('h1') || m.typography[0]?.value;
+        const text = component('p') || m.body;
+        const bg = m.background || (dark ? '#202020' : '#f4f4f2');
+        const fg = m.foreground || (dark ? '#fff' : '#111');
+        $('stage').style.backgroundColor = bg;
+        function style(id, props) {
+          $(id).removeAttribute('style');
+          Object.assign($(id).style, props);
+        }
+        function clamp(value, max) {
+          return value?.replace(/[\d.]+px/g, (x) => Math.min(parseFloat(x), max) + 'px');
+        }
+        const surface = card?.background || bg;
+        style('product', {
+          backgroundColor: surface,
+          color: readable(card?.color || fg, surface),
+          borderRadius:
+            card?.radius ||
+            m.radii.find((x) => /^\d+px$/.test(x.value) && parseFloat(x.value) <= 24)?.value ||
+            '12px',
+          padding: clamp(card?.padding, 24) || '20px',
+          border: card?.border || '1px solid #8885',
+          boxShadow: card?.shadow || 'none',
+          fontFamily: text.family,
+        });
+        const saturation = (c) => {
+          const rgb = c
+            .slice(1, 7)
+            .match(/../g)
+            .map((x) => parseInt(x, 16));
+          return Math.max(...rgb) - Math.min(...rgb);
+        };
+        const accents = colors
+          .filter((x) => x.length === 7)
+          .sort((a, b) => saturation(b) - saturation(a));
+        style('art', {
+          backgroundColor: m.variables['--mint'] || '#8882',
+          color: m.variables['--accent'] || accents[0] || fg,
+        });
+        style('productTitle', {
+          fontFamily: heading?.family,
+          fontWeight: heading?.weight,
+          fontSize: Math.max(21, Math.min(38, parseFloat(heading?.size) || 27)) + 'px',
+          letterSpacing: heading?.tracking,
+          color: readable(heading?.color || fg, surface),
+        });
+        style('caption', { color: readable(text.color || fg, surface), fontFamily: text.family });
+        const button = cta
+          ? declarations(cta)
+          : { color: bg, backgroundColor: fg, borderRadius: '8px', padding: '10px 16px' };
+        style('cta', {
+          ...button,
+          color: readable(button.color || fg, button.backgroundColor || surface),
+          padding: clamp(button.padding, 22),
+          fontSize: clamp(button.fontSize, 18),
+        });
+        if (cta && !cta.background) $('cta').style.backgroundColor = 'transparent';
+        bind($('cta'), $('cta').style.cssText);
+        for (const key of ['spacing', 'radii', 'motion', 'shadows', 'variables']) {
+          const title = t[key];
+          const box = el($('more'), 'section');
+          box.className = 'box';
+          const bar = el(box, 'div');
+          bar.className = 'bar';
+          el(bar, 'h2', title);
+          const items =
+            key === 'variables'
+              ? Object.entries(m.variables).map(([name, value]) => ({ name, value }))
+              : m[key];
+          el(bar, 'span', items.length).className = 'num';
+          if (!items.length) el(box, 'code', t.none);
+          for (const { value: v, name } of items.slice(0, openGroups.has(key) ? items.length : 6)) {
+            const b = el(box, 'button');
+            b.className = 'measure';
+            const label = key === 'motion' ? v.duration + ' ' + v.easing + ' ' + v.delay : v;
+            if (key === 'spacing') el(b, 'i').style.width = Math.min(180, parseFloat(v) * 4) + 'px';
+            if (key === 'radii')
+              Object.assign(el(b, 'i').style, { borderRadius: v, width: '48px', height: '28px' });
+            if (key === 'motion' || name) el(b, 'b', name || v.target);
+            el(b, 'code', label);
+            bind(b, key === 'motion' ? v.target + ' ' + label : label);
+          }
+          if (items.length > 6) {
+            const show = el(box, 'button', openGroups.has(key) ? t.less : t.more);
+            show.className = 'expandList';
+            show.onclick = () => {
+              openGroups.has(key) ? openGroups.delete(key) : openGroups.add(key);
+              render();
+            };
+          }
+        }
+        for (const id of ['colors', 'types', 'roles'])
+          if (!$(id).childElementCount) el($(id), 'code', t.none);
+      }
+      $('switch').onclick = () => {
+        dark = !dark;
+        render();
+      };
+      $('expand').onclick = () => {
+        expanded = !expanded;
+        render();
+      };
+      render();
+    </script>
+  </body>
+</html>
