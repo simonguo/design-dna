@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { launch } from '../src/capture.js';
+import { analyze } from '../src/export.js';
+
+const run = promisify(execFile);
+const cli = (...args) => run(process.execPath, [resolve('bin/design-dna.js'), ...args]);
+
+test('rejects invalid URLs, credentials and unsupported arguments before navigation', async () => {
+  for (const input of ['file:///tmp/no', 'http://user:pass@localhost', 'javascript:alert(1)', '--invalid']) {
+    await assert.rejects(cli(input), { code: 1 });
+  }
+  await assert.rejects(cli('--demo', '--width', '0'), /--width/);
+});
+
+test('identical samples do not invent a second palette', () => {
+  const mode = { components: {}, variables: {}, colors: [] };
+  assert.deepEqual(analyze('test', 640, { light: mode, dark: mode }).modes, { light: mode });
+});
+
+test('renders two preferences, exports portable skills and opens the offline report', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'design-dna-'));
+  t.after(() => rm(root, { recursive:true, force:true }));
+  const server = createServer((_req, res) => {
+    res.setHeader('Content-Type','text/html');
+    res.end(`<!doctype html><style>
+    :root{--ink:#223344;--space:12px}
+    body{color:var(--ink);background:white}
+    @media(prefers-color-scheme:dark){:root{--ink:#abcdef}body{background:#101010}}
+    .card{padding:12px;border-radius:10px;box-shadow:0 1px 4px #0002}
+    button{font:600 18px/24px Arial;background:#6600ff;color:white;
+      transition:color 170ms cubic-bezier(.3,.5,.7,1)}
+    p{animation:breathe 1s linear infinite}
+    @keyframes breathe{to{transform:translateY(2px)}}
+    </style><article class="card"><p>private body copy</p><button>One</button><button>Two</button>
+    <aside style="box-shadow:0 0 4px red;border-radius:1000px;width:32px;height:32px"></aside>
+    <button style="display:none;background:#0abc00">Hidden</button></article>`);
+  });
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  t.after(() => server.close());
+  const url = `http://127.0.0.1:${server.address().port}/?secret=123456`;
+  const dir = join(root, 'report');
+  const read = path => readFile(join(dir, path), 'utf8');
+  await cli(url, '-o', dir, '--wait', '10', '--width', '720');
+  const json = await read('tokens.json');
+  assert.doesNotMatch(json, /secret|private body copy|0abc00/);
+  const { modes: { light:m, dark }, width } = JSON.parse(json);
+  assert.equal(width,720);
+  assert.equal(m.foreground,'#223344');
+  assert.equal(dark.foreground,'#abcdef');
+  assert.equal(m.components.button[0].count,2);
+  assert.equal(m.components.button[0].value.size,'18px');
+  assert.equal(m.radii[0].value,'10px');
+  assert.ok(m.shadows.length);
+  assert.equal(m.components.panel,undefined);
+  assert.equal(m.spacing.find(x=>x.value==='12px').count,4);
+  assert.ok(m.motion.some(x=>x.value.target==='breathe'));
+  assert.ok(m.motion.some(x=>x.value.duration==='0.17s'));
+  assert.match(await read('tokens.css'),/--dna-button-1-background: #6600ff/);
+  assert.match(await read('tokens.css'),/prefers-color-scheme: dark/);
+  for (const client of ['.agents','.claude']) {
+    const base = client + '/skills/dna-127-0-0-1/';
+    assert.match(await read(base+'SKILL.md'),/^---\nname: dna-127-0-0-1\n/);
+    assert.equal(await read(base+'references/DESIGN.md'), await read('DESIGN.md'));
+    assert.equal(await read(base+'references/tokens.css'), await read('tokens.css'));
+  }
+  await assert.rejects(cli(url,'-o',dir,'--wait','0'),/already exists/);
+  assert.equal(await read('tokens.json'),json);
+  const browser = await launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport:{ width:390,height:844 } });
+  const errors = [];
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.goto(pathToFileURL(join(dir,'index.html')).href);
+  await page.click('#switch',{ timeout:3000 });
+  assert.equal(await page.locator('#stage').evaluate(el=>el.style.backgroundColor),'rgb(16, 16, 16)');
+  assert.ok(await page.evaluate(()=>document.body.scrollWidth<=window.innerWidth));
+  assert.deepEqual(errors,[]);
+});

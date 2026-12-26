@@ -1,0 +1,26 @@
+{
+  "name": "@simonguo/design-dna",
+  "version": "0.1.0",
+  "description": "Capture a website’s computed styles as design tokens, DESIGN.md and portable AI skills.",
+  "type": "module",
+  "bin": {
+    "design-dna": "bin/design-dna.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.zh-CN.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "demo": "node bin/design-dna.js --demo"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": "github:simonguo/design-dna",
+  "license": "MIT",
+  "dependencies": {
+    "playwright-core": "^1.58.2"
+  }
+}
