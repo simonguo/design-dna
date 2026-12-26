@@ -137,6 +137,17 @@ function css(c) {
   return Object.entries(declarations(c)).filter(([,v]) => v)
     .map(([k,v]) => k.replace(/[A-Z]/g, a => '-' + a.toLowerCase()) + ': ' + v + ';').join('\n');
 }
+// A sample can combine foreground and surface tokens from unrelated contexts.
+function readable(ink, surface) {
+  function luminance(hex) {
+    const rgb = hex.slice(1,7).match(/../g).map(pair => parseInt(pair,16)/255);
+    const [r,g,b] = rgb.map(c => c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4);
+    return .2126*r + .7152*g + .0722*b;
+  }
+  const a = luminance(ink), b = luminance(surface);
+  if ((Math.max(a,b)+.05)/(Math.min(a,b)+.05) >= 4.5) return ink;
+  return b > .179 ? '#000000' : '#ffffff';
+}
 function render() {
   const m = dark ? report.modes.dark : report.modes.light;
   const component = name => m.components[name]?.[0].value;
@@ -190,7 +201,8 @@ function render() {
   function clamp(value, max) {
     return value?.replace(/[\d.]+px/g, x => Math.min(parseFloat(x),max)+'px');
   }
-  style('product',{backgroundColor:card?.background || bg,color:card?.color || fg,
+  const surface = card?.background || bg;
+  style('product',{backgroundColor:surface,color:readable(card?.color || fg,surface),
     borderRadius:card?.radius || m.radii.find(x=>/^\d+px$/.test(x.value) && parseFloat(x.value)<=24)?.value || '12px',padding:clamp(card?.padding,24) || '20px',
     border:card?.border || '1px solid #8885',boxShadow:card?.shadow || 'none',fontFamily:text.family});
   const saturation = c => {
@@ -200,10 +212,10 @@ function render() {
   const accents = colors.filter(x=>x.length===7).sort((a,b)=>saturation(b)-saturation(a));
   style('art',{backgroundColor:m.variables['--mint'] || '#8882',color:m.variables['--accent'] || accents[0] || fg});
   style('productTitle',{fontFamily:heading?.family,fontWeight:heading?.weight,
-    fontSize:Math.max(21,Math.min(38,parseFloat(heading?.size) || 27))+'px',letterSpacing:heading?.tracking,color:heading?.color});
-  style('caption',{color:text.color,fontFamily:text.family});
+    fontSize:Math.max(21,Math.min(38,parseFloat(heading?.size) || 27))+'px',letterSpacing:heading?.tracking,color:readable(heading?.color || fg,surface)});
+  style('caption',{color:readable(text.color || fg,surface),fontFamily:text.family});
   const button = cta ? declarations(cta) : {color:bg,backgroundColor:fg,borderRadius:'8px',padding:'10px 16px'};
-  style('cta',{...button,padding:clamp(button.padding,22),fontSize:clamp(button.fontSize,18)});
+  style('cta',{...button,color:readable(button.color || fg,button.backgroundColor || surface),padding:clamp(button.padding,22),fontSize:clamp(button.fontSize,18)});
   if (cta && !cta.background) $('cta').style.backgroundColor = 'transparent';
   bind($('cta'),$('cta').style.cssText);
   for (const [key,title] of [['spacing','Spacing'],['radii','Corner radius'],['motion','Motion'],['shadows','Shadows'],['variables','CSS variables']]) {

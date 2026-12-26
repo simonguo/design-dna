@@ -35,7 +35,7 @@ test('renders two preferences, exports portable skills and opens the offline rep
     :root{--ink:#223344;--space:12px}
     body{color:var(--ink);background:white}
     @media(prefers-color-scheme:dark){:root{--ink:#abcdef}body{background:#101010}}
-    .card{padding:12px;border-radius:10px;box-shadow:0 1px 4px #0002}
+    .card{background:#111111;color:#101010;padding:12px;border-radius:10px;box-shadow:0 1px 4px #0002}
     button{font:600 18px/24px Arial;background:#6600ff;color:white;
       transition:color 170ms cubic-bezier(.3,.5,.7,1)}
     p{animation:breathe 1s linear infinite}
@@ -84,5 +84,7 @@ test('renders two preferences, exports portable skills and opens the offline rep
   await page.click('#switch',{ timeout:3000 });
   assert.equal(await page.locator('#stage').evaluate(el=>el.style.backgroundColor),'rgb(16, 16, 16)');
   assert.ok(await page.evaluate(()=>document.body.scrollWidth<=window.innerWidth));
+  assert.equal(await page.locator('#price').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
+  assert.equal(m.components.card[0].value.color,'#101010');
   assert.deepEqual(errors,[]);
 });
